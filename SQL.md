@@ -1,11 +1,12 @@
-Find Duplicates using CTE and RowNumber
 
+
+`test`
 SELECT * INTO Users
 FROM
 (
 	SELECT 1 id,1 PARENTID, 'parent' name
 	UNION ALL
-	SELECT 1 id,1 PARENTID, 'parent' name
+`	`SELECT 1 id,1 PARENTID, 'parent' name
 	UNION ALL
 	SELECT 1 id,1 PARENTID, 'parent' name
 	UNION ALL
