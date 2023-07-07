@@ -1,3 +1,5 @@
+
+<h1> Filter Array </h1>
 const filterArray = (arr: IWine[], valueToFilter: string) =>
         arr.filter((item) =>
             Object.values(item).some((val) => String(val).toLowerCase().includes(valueToFilter.toLowerCase()))
