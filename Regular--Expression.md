@@ -19,7 +19,7 @@
 <h1> OR match eg: "value1" OR "value2" </h1>
 const orMatch = valueToMatch.match(/^(".*") OR (".*")$/);
 
-<h1> : match in a query command  eg attributeName:"search text" </h1>
+<h1> : match eg attributeName:"search text" </h1>
 const regexSearchAttributeMatch = props.text.match(/[^:"\s]+:[ ]*"[^"]+"/);
 
 <h1> Exact match eg "value to filter" </h1>
