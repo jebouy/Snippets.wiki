@@ -21,6 +21,15 @@
             (match) => `<mark>${match}</mark>`
         )
 
+<h1> Split a string with textToMatch using RegEx </h1>
+ const findResults = textToMatch
+            ? textData.split(new RegExp(`(${textToMatch})`, 'gi')).map((word, i) => ({
+                text: word,
+                highlight: i % 2 === 1,
+            }))
+            : [{ text: textData }];
+
+
 <h1> OR match eg: "value1" OR "value2" </h1>
 const orMatch = valueToMatch.match(/^(".*") OR (".*")$/);
 
