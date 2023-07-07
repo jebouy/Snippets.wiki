@@ -1,0 +1,117 @@
+export const FilterMenuList: FunctionComponent<IFilterMenuListProps> = ({
+    children,
+    label,
+    multiSelect,
+    globalization,
+    onFilterOptionSelect,
+    size,
+
+}) => {
+
+    const styles = useStyles();
+    const controller = useController(FilterMenuListController);
+
+    const snapshot = useSnapshot(controller.state, { sync: true });
+    const filterMenuRefs = useRef<React.RefObject<IFilterMenuMethods>[]>([]);
+
+
+
+    const handleFilterMenuOptionSelect = (event:
+        | React.KeyboardEvent<HTMLButtonElement>
+        | React.MouseEvent<HTMLButtonElement>
+        | OptionSelectionEvents
+        | React.KeyboardEvent<HTMLInputElement>,
+        data: FilterMenuOnChangeData) => {
+
+        const index = controller.state.selecteditems.findIndex(item => item.groupName === data.groupName);
+
+        // let incomingSelectedItems: Array<FilterMenuListOnChangeData> = controller.state.selecteditems;
+        if (index !== -1) {
+            // If groupName exists, remove the existing record
+            controller.state.selecteditems.splice(index, 1);
+
+        }
+
+        // Add the new incoming data
+        controller.state.selecteditems.push({ groupName: data.groupName, value: data.value, trigger: data.trigger });
+        controller.setSelecteditems(controller.state.selecteditems);
+
+        if (onFilterOptionSelect)
+            onFilterOptionSelect({ event, data }, controller.state.selecteditems)
+    };
+
+    let keynumber = 0;
+    const filterMenuList = Children.map(children, child => {
+        if (isValidElement(child) && child.type === FilterMenu) {
+            const filterMenuRef = createRef<IFilterMenuMethods>();
+            filterMenuRefs.current.push(filterMenuRef);
+            keynumber += 1;
+            // Clone the child element and add the `multiselect` prop
+            return cloneElement(child as ReactElement, { key: keynumber, multiSelect, onFilterMenuOptionSelect: handleFilterMenuOptionSelect, ref: filterMenuRef });
+        }
+        return child;
+    });
+
+    const handlePillOnDismiss = (groupName: string | undefined, value: string) => {
+
+        filterMenuRefs.current.forEach((menuRef) => {
+            if (menuRef.current && menuRef.current.onFilterMenuOptionUnSelect) {
+                const optionValues = menuRef.current.onFilterMenuOptionUnSelect({ groupName, value });
+                if (optionValues) {
+                    const index = controller.state.selecteditems.findIndex(item => item.groupName === groupName);
+
+                    // let incomingSelectedItems: Array<FilterMenuListOnChangeData> = controller.state.selecteditems;
+                    if (index !== -1) {
+                        // If groupName exists, remove the existing record
+                        controller.state.selecteditems.splice(index, 1);
+                        // Add the new incoming data
+                        if (optionValues.length > 0)
+                            controller.state.selecteditems.push({ groupName: groupName ?? "", value: optionValues, trigger: "mouse-click" });
+
+                        if (onFilterOptionSelect)
+                            onFilterOptionSelect(undefined, controller.state.selecteditems)
+
+                        controller.setSelecteditems(controller.state.selecteditems);
+
+                    }
+
+                }
+
+            }
+        });
+    };
+
+    const handleClearAll = () => {
+        filterMenuRefs.current.forEach((menuRef) => {
+            if (menuRef.current && menuRef.current.onFilterMenuOptionUnSelect) {
+                const optionValues = menuRef.current.onFilterMenuOptionUnSelect({ groupName: "clearall", value: "clearall" });
+                controller.state.selecteditems.length = 0;
+                controller.setSelecteditems(controller.state.selecteditems);
+            }
+        });
+    };
+
+    return (
+        <div dir={globalization ?? 'LTR'}>
+            <div style={{ display: 'flex', flexDirection: 'row', }}>
+                <Label size="medium" style={{ color: tokens.colorNeutralForeground1, marginRight: tokens.spacingHorizontalL }}>{label ?? "Filters"}</Label>
+                {filterMenuList?.map((child, index) => <div key={`${index}-filtermenudiv`} style={{ marginRight: tokens.spacingHorizontalL }}> {child} </div>)}
+            </div>
+
+            <div style={{ display: 'flex', flexDirection: 'row', marginTop: tokens.spacingHorizontalL }}> {snapshot.selecteditems?.map((item, itemIdx) => item.value.map((option, optionIdx) =>
+                <Pill size='small'
+                    key={`${itemIdx}${optionIdx}-pill`}
+                    appearance='filled'
+                    onDismiss={(e) => handlePillOnDismiss(item.groupName, option.toString())}
+                    style={{ marginRight: tokens.spacingHorizontalS }}
+                    shape='circle'
+                    dismissible
+                    primaryText={`${item.groupName ?? ''}-${option.toString()}`} />)
+            )}
+                {
+                    snapshot.showClearAll
+                    && <Button size='small' appearance="transparent" onClick={() => handleClearAll()}><Text underline>Clear All</Text></Button>}
+            </div>
+        </div>
+    );
+};
