@@ -1,3 +1,6 @@
+
+<h1> SQL Delete Duplicates using CTE and RowNumber </h1>
+
 SELECT * INTO Users
 FROM
 (
