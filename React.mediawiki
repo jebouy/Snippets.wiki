@@ -83,3 +83,20 @@ export const getFilterOptionsFromChildren = (
     });
 };
 
+<h1>Debouncing delay to input field</h1>
+ const debouncingDelay = 500;
+    const handleInputOnChange = (ev: ChangeEvent<HTMLInputElement>, data: InputOnChangeData) => {
+        if (ev.defaultPrevented === false) controller.setValue(data.value);
+
+        if (debouncingDelay && debouncingDelay > 0) {
+            if (controller.state.debounceTimeOut) clearTimeout(controller.state.debounceTimeOut);
+
+            const debounceTimeOut = setTimeout(() => {
+                controller.setDebounceTimeOut(undefined);
+                if (onChange) {
+                    onChange(ev, { value: controller.state.value });
+                }
+            }, debouncingDelay);
+            controller.setDebounceTimeOut(debounceTimeOut);
+        } else if (onChange) onChange(ev, data);
+    };
