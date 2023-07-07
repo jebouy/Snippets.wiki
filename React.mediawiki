@@ -1,4 +1,4 @@
-// Sorting React childrens
+<h1> Sorting React childrens</h1>
 
 const sortAndMaxCategoryOptions = (): ReactElement[] => {
 
@@ -34,3 +34,25 @@ const sortAndMaxCategoryOptions = (): ReactElement[] => {
         const sortedChildren = [...priorityChildren, ...nonPriorityChildren];
         return sortedChildren;
     };
+
+<h1> Validate incoming height, width props</h1>
+ // Regular expression pattern for valid height values
+    const validHeightOrWidthRegex = /^(\d+|auto)(px|rem|em)?$/;
+
+    // Check if the height value matches the regular expression pattern
+    const isValidHeight = validHeightOrWidthRegex.test(height ?? 'auto');
+
+    // Set validated height to 'auto' if it is not valid
+    const processedHeight = isValidHeight ? height ?? 'auto' : 'auto';
+
+    // Check if the width value matches the regular expression pattern
+    const isValidWidth = validHeightOrWidthRegex.test(width ?? 'auto');
+
+    // Set validated width,  if it is not valid then auto
+    const processedWidth = isValidWidth ? width ?? 'auto' : 'auto';
+
+    // Check if the minimum width value matches the regular expression pattern
+    const isValidMinWidth = validHeightOrWidthRegex.test(minWidth ?? '150px');
+
+    // Set validated minimum width,  if it is not valid then auto
+    const processedMinWidth = isValidMinWidth ? minWidth ?? '150px' : '150px';
