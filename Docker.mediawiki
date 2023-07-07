@@ -1,0 +1,84 @@
+
+<h1> Run a docker file to create SQL Instance </h1>
+* Copy below docker configuration to a file and move to a folder:  c:/docker/docker-compose.yaml
+* Open windows terminal or command prompt 
+* From any folder run below command to just run SQL from the above file
+* Run command from c:/docker folder: docker-compose up ngaSql
+* docker-compose up will run all the environment mentioned in the file. To just run SQL use above command 
+
+<h1> Docker configuration </h1>
+version: '3.9'
+
+services:
+
+#Mongo
+  mongo: 
+    image: mongo
+    ports:
+      - "27017:27017"
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: root
+      MONGO_INITDB_ROOT_PASSWORD: example
+    volumes:
+      - mongodbdata:/data/db
+    networks:
+      - databases_default
+
+#SQL Server, connection string below
+#Data Source=ngaSql,1433;Initial Catalog={Insert Database name};User ID=sa;Password=NextGenDB2021;MultipleActiveResultSets=True;Connection Timeout=30;
+  ngaSql:
+    image: mcr.microsoft.com/mssql/server:2019-latest
+    environment:
+      MSSQL_SA_PASSWORD: "NextGenDB2021"
+      ACCEPT_EULA: "Y"
+    ports:
+      - "1433:1433"
+    volumes:
+      - ngaSqlData:/var/opt/mssql
+    networks:
+      - databases_default
+
+# #Redis
+#   redis: 
+#     image: redis:latest
+#     ports:
+#       - "6379:6379"
+#     command: redis-server --save 60 1 --loglevel warning
+#     volumes:
+#       - redisCache:/data
+
+#Redis GUI
+#connect redisInsight tp redis using service name eg "redis", "redisMod" and port number, 6379
+#eg redisMod:6379 since in same docker compose. outside of docker it would be localhost:6379
+  redisInsight:
+    image: redislabs/redisinsight:latest
+    ports:
+      - "8001:8001"
+    volumes:
+      - redisInsightDB:/db
+    networks:
+      - databases_default
+
+
+#Redis Mod -- should container all the modules, RedisSearch, ReJson
+  redisMod:
+    image: redislabs/redismod
+    ports:
+      - "6379:6379"
+    volumes:
+      - redisCache:/data
+    networks:
+      - databases_default
+
+volumes:
+  mongodbdata:
+    driver: local
+  ngaSqlData:
+    driver: local
+  redisCache:
+    driver: local
+  redisInsightDB:
+    driver: local
+
+networks:
+  databases_default:
