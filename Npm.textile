@@ -7,4 +7,6 @@
 <h1> Delete node_modules in a project </h1>
 *     npm install -g npkill
 *     command to remove node-modules : npx npkill
+
+
  
