@@ -1,0 +1,8 @@
+<h1> Check installed .Net sdks : Open VS Terminal and run command  </h1>
+dotnet --list-sdks 
+dotnet --list-runtimes
+dotnet --info
+
+<h1>Git </h1>
+git stash push -m "my_stash_name"
+git stash apply 0
