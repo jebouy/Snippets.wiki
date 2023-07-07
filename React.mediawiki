@@ -56,3 +56,9 @@ const sortAndMaxCategoryOptions = (): ReactElement[] => {
 
     // Set validated minimum width,  if it is not valid then auto
     const processedMinWidth = isValidMinWidth ? minWidth ?? '150px' : '150px';
+
+  const listBoxContainerStyle = {
+        overflowY: 'auto',
+        overflowX: 'hidden',
+        height: (!Number.isNaN(Number(processedHeight))) ? `${processedHeight}px` : processedHeight
+    } as React.CSSProperties;
