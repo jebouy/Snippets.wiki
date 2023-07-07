@@ -62,3 +62,24 @@ const sortAndMaxCategoryOptions = (): ReactElement[] => {
         overflowX: 'hidden',
         height: (!Number.isNaN(Number(processedHeight))) ? `${processedHeight}px` : processedHeight
     } as React.CSSProperties;
+
+
+<h1>Get a react element from children</h1>
+
+export const getFilterOptionsFromChildren = (
+    children: ReactNode,
+    components: { FilterOption: FC<any> }
+): ReactElement[] => {
+    const { FilterOption } = components;
+
+    return Children.toArray(children).flatMap<ReactElement>((child, idx) => {
+        if (child === null || typeof child !== 'object') return [];
+
+        const reactElem = child as ReactElement;
+
+        if (reactElem.type === FilterOption) return <Option key={`Option-${idx}`} {...reactElem.props} />;
+
+        return [];
+    });
+};
+
