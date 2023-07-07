@@ -15,6 +15,11 @@
     // Set validated height to 'auto' if it is not valid
     const processedHeight = isValidHeight ? height ?? 'auto' : 'auto';
 
+<h1> Replace a value with another using regular expression in a string </h1>
+ const  primary = (primaryText ?? '').replace(
+            new RegExp(highlightValue, 'gi'),
+            (match) => `<mark>${match}</mark>`
+        )
 
 <h1> OR match eg: "value1" OR "value2" </h1>
 const orMatch = valueToMatch.match(/^(".*") OR (".*")$/);
