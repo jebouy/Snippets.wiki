@@ -1,0 +1,36 @@
+// Sorting React childrens
+
+const sortAndMaxCategoryOptions = (): ReactElement[] => {
+
+        const priorityChildren: ReactElement[] = [];
+        const nonPriorityChildren: ReactElement[] = [];
+        const maxChildren = Children.toArray(children).slice(0, maxOptions)
+        Children.forEach(maxChildren, (child) => {
+            if (child && isValidElement<ICategoryOption>(child)) {
+                if (child.props.priority) {
+                    priorityChildren.push(child);
+                } else {
+                    nonPriorityChildren.push(child);
+                }
+            }
+        });
+
+
+        // Sort priority children by priority in ascending order, if  priority same then order by alphabetically
+        priorityChildren.sort((a, b) => {
+            if ((a.props as ICategoryOption).priority !== (b.props as ICategoryOption).priority) {
+                return ((a.props as ICategoryOption).priority || 0) - ((b.props as ICategoryOption).priority || 0);
+            }
+            return (a.props as ICategoryOption).text.localeCompare((b.props as ICategoryOption).text);
+
+        });
+
+        // Sort non-priority children alphabetically
+        nonPriorityChildren.sort((a, b) =>
+            (a.props as ICategoryOption).text.localeCompare((b.props as ICategoryOption).text)
+        );
+
+        // Concatenate the two sorted arrays
+        const sortedChildren = [...priorityChildren, ...nonPriorityChildren];
+        return sortedChildren;
+    };
