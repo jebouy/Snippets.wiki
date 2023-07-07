@@ -1,0 +1,7 @@
+
+<h1> Aure Personal Access Token Generation - Base 64 encryption </h1>
+Open terminal and paste below command. 
+
+node -e "require('readline') .createInterface({input:process.stdin,output:process.stdout,historySize:0}) .question('PAT> ',p => { b64=Buffer.from(p.trim()).toString('base64');console.log(b64);process.exit(); })"
+Paste your PAT value : cdts4ilwsqaigwkmcligpnoiv5whlvytazyegfezwdnxvx3etksq
+and press Enter Copy the Base64 encoded output value
