@@ -5,11 +5,12 @@ const filterArray = (arr: IWine[], valueToFilter: string) =>
             Object.values(item).some((val) => String(val).toLowerCase().includes(valueToFilter.toLowerCase()))
         );
 
+<h1> Highlight a word in a text data <h1>
 
-<h1>Highlight a word in a text data<h1>
  const textData = 'data to search';
 
 // highlight text based on the index and find text
+
     const highlightMatch = (index: number, textToMatch: string): string => {
         const findResults = textToMatch
             ? textData.split(new RegExp(`(${textToMatch})`, 'gi')).map((word, i) => ({
