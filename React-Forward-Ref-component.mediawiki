@@ -1,0 +1,152 @@
+
+
+export interface IFilterMenuMethods {
+    onFilterMenuOptionUnSelect: (option: FilterMenuOnUnSelectData) => OptionValue[] | undefined;
+}
+
+
+
+export const FilterMenu = forwardRef<IFilterMenuMethods, IFilterMenuProps>((props, ref) => {
+
+    const styles = useStyles();
+    const controller = useController(FilterMenuController);
+    const snapshot = useSnapshot(controller.state, { sync: true });
+
+
+    // Regular expression pattern for valid height values
+    const validHeightOrWidthRegex = /^(\d+|auto)(px|rem|em)?$/;
+
+    // Check if the height value matches the regular expression pattern
+    const isValidHeight = validHeightOrWidthRegex.test(props.height ?? 'auto');
+
+    // Set validated height to 'auto' if it is not valid
+    const processedHeight = isValidHeight ? props.height ?? 'auto' : 'auto';
+
+    // Check if the width value matches the regular expression pattern
+    const isValidWidth = validHeightOrWidthRegex.test(props.width ?? 'auto');
+
+    // Set validated width,  if it is not valid then auto
+    const processedWidth = isValidWidth ? props.width ?? 'auto' : 'auto';
+
+    // Check if the minimum width value matches the regular expression pattern
+    const isValidMinWidth = validHeightOrWidthRegex.test(props.minWidth ?? '150px');
+
+    // Set validated minimum width,  if it is not valid then auto
+    const processedMinWidth = isValidMinWidth ? props.minWidth ?? '150px' : '150px';
+
+    const listBoxContainerStyle = {
+        overflowY: 'auto',
+        overflowX: 'hidden',
+        height: (!Number.isNaN(Number(processedHeight))) ? `${processedHeight}px` : processedHeight
+    } as React.CSSProperties;
+
+    const popoverSurfaceStyle = {
+        padding: 0,
+        minWidth: (!Number.isNaN(Number(processedMinWidth))) ? `${processedMinWidth}px` : processedMinWidth,
+        width: (!Number.isNaN(Number(processedWidth))) ? `${processedWidth}px` : processedWidth,
+    } as React.CSSProperties;
+
+    useImperativeHandle(ref, () => ({
+        onFilterMenuOptionUnSelect(option: FilterMenuOnUnSelectData) {
+            let result: OptionValue[] | undefined;
+            if (option.groupName === "clearall" && option.value === "clearall") {
+                controller.state.selecteditems.length = 0;
+                controller.setSelecteditems(controller.state.selecteditems);
+                result = controller.state.selecteditems;
+            }
+            else if (option.groupName === props.groupName) {
+                const index = controller.state.selecteditems.findIndex(item => item === option.value);
+                if (index !== -1) {
+                    // If groupName exists, remove the existing record
+                    controller.state.selecteditems.splice(index, 1);
+                    controller.setSelecteditems(controller.state.selecteditems);
+                    result = controller.state.selecteditems;
+                }
+
+            }
+
+            return result;
+        }
+    }));
+
+    // const filterTrigger = getFilterMenuTriggerFromChildren(props.children);
+    const filterMenuOptions = getFilterOptionsFromChildren(props.children, { FilterOption });
+
+    const handleFilterOnOptionSelect = (event: OptionSelectionEvents, Option: OnOptionSelectData) => {
+        const toRefresh = snapshot.selecteditems;
+        if (!props.multiSelect) {
+            if (controller.state.selecteditems.flatMap((x) => x)[0] === Option.selectedOptions[0]) {
+                controller.setSelecteditems([]);
+            } else {
+                controller.setSelecteditems(Option.selectedOptions);
+            }
+        }
+        if (props.multiSelect) {
+            controller.setSelecteditems(Option.selectedOptions);
+        }
+
+        if (props.onFilterMenuOptionSelect)
+            props.onFilterMenuOptionSelect(event, {
+                groupName: props.groupName,
+                value: controller.state.selecteditems,
+                trigger: 'mouse-click',
+            });
+    };
+    const handleOnButtonClick = (e: React.MouseEvent<HTMLButtonElement>) => {
+        controller.setOpen(!controller.state.open);
+    };
+    const onOpenChange: PopoverProps['onOpenChange'] = (e, data) => {
+        // handle custom trigger interactions separately
+        if (e.target !== controller.state.target) {
+            controller.setOpen(data.open);
+        }
+    };
+    const buttonSelectedItemsStyle = {
+        backgroundColor: tokens.colorBrandBackground,
+        color: tokens.colorNeutralBackground1
+    } as React.CSSProperties;
+
+    return (
+        <div>
+            <Popover
+                open={snapshot.open} onOpenChange={onOpenChange}
+                positioning={{
+                    align: 'start',
+                    position: 'below',
+                    offset: 1,
+                }}
+            >
+                <PopoverTrigger>
+                    <Tooltip withArrow content={FilterButtonTitle} relationship="label">
+                        <Button size="small"
+                            iconPosition="after"
+                            onClick={(e) => handleOnButtonClick(e)}
+                            tabIndex={0}
+                            style={controller.state.selecteditems.length > 0 ? buttonSelectedItemsStyle : undefined}
+                            icon={<Icon
+                                data-testid="FilterButton"
+                                name="ChevronDownRegular"
+                                className={styles.filterIcon}
+                                title=""
+                            />} >  {props.groupName} {controller.state.selecteditems.length > 0 ? ` (${controller.state.selecteditems.length})` : ''}</Button>
+                    </Tooltip>
+                </PopoverTrigger>
+                <PopoverSurface aria-label="dropdown" style={popoverSurfaceStyle}>
+                    <div dir={props.globalization ?? 'LTR'} style={listBoxContainerStyle} >
+                        <Listbox
+                            id="filterlistbox"
+                            data-testid="options"
+                            key={`${props.groupName ?? ""}-Filter_listBox`}
+                            multiselect={props.multiSelect}
+                            selectedOptions={controller.state.selecteditems}
+                            onOptionSelect={handleFilterOnOptionSelect}
+                        >
+                            {filterMenuOptions}
+                        </Listbox>
+                    </div>
+                </PopoverSurface>
+            </Popover>
+        </div>
+    );
+
+});
