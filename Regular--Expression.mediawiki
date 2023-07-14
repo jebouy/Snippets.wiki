@@ -1,3 +1,10 @@
+<h1>Regular Expression to replace placeholder in a string with values </h1>
+
+ Object.keys(this.params).forEach((key) => {
+      const regExp = new RegExp(`\\{${key}\\}`);
+      returnStr = returnStr.replace(regExp, this.params[key]);
+    });
+
 <h1>Allow only alphabets and numbers, tab and space</h1>
 
   onChange = (event, data) => {
