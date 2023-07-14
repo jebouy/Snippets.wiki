@@ -1,5 +1,7 @@
 <h1>Regular Expression to replace placeholder in a string with values </h1>
 
+const returnStr = 'This is an {example} string.';
+const key = 'example'
  Object.keys(this.params).forEach((key) => {
       const regExp = new RegExp(`\\{${key}\\}`);
       returnStr = returnStr.replace(regExp, this.params[key]);
