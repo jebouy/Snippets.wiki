@@ -1,0 +1,111 @@
+import { getAuthorizationHeader } from "../utils/auth";
+
+export interface Response {
+  ok: boolean;
+
+  status: number;
+
+  statusText: string;
+}
+export interface ErrorResponse<T> extends Response {
+  data?: T;
+}
+
+export interface SuccessResponse<T> extends Response {
+  data?: T;
+}
+
+export type ApiResponse<T, E> = ErrorResponse<E> | SuccessResponse<T>;
+
+/**
+ * This class is a thin wrapper around the fetch API for ease of use
+ */
+export class FetchApi {
+  /**
+   * Perform a http GET operation
+   * @param url the url, including any search string
+   * @param headers any http headers
+   * @returns returns the api response as a promise
+   */
+  static async get<T, E>(url: string, headers?: HeadersInit): Promise<ApiResponse<T, E>> {
+    try {
+      const response = await fetch(url, {
+        method: "GET",
+        headers: {
+          "Content-Type": "application/json",
+          ...getAuthorizationHeader(),
+          ...(headers ?? {}),
+        },
+      });
+
+      return this.createApiResponse(response);
+    } catch (error) {
+      throw new Error();
+    }
+  }
+
+  static async post<T, E>(url: string, data: unknown, headers?: HeadersInit): Promise<ApiResponse<T, E>> {
+    return this.putOrPost<T, E>(url, "POST", data, headers);
+  }
+
+  static async put<T, E>(url: string, data: unknown, headers?: HeadersInit): Promise<ApiResponse<T, E>> {
+    return this.putOrPost<T, E>(url, "PUT", data, headers);
+  }
+
+  private static async putOrPost<T, E>(
+    url: string,
+    httpVerb: "PUT" | "POST",
+    data: unknown,
+    headers?: HeadersInit
+  ): Promise<ApiResponse<T, E>> {
+    try {
+      const response = await fetch(url, {
+        method: httpVerb,
+        headers: {
+          "Content-Type": "application/json",
+          ...getAuthorizationHeader(),
+          ...(headers ?? {}),
+        },
+        body: JSON.stringify(data),
+      });
+
+      return this.createApiResponse(response);
+    } catch (error) {
+      throw new Error();
+    }
+  }
+
+  /**
+   * Helper method to parse featch api responses. ASSUMPTION: the response from the API is a json
+   * response and not a text response. This might not be the case.
+   * @param response
+   * @returns a response of type ApiResponse<T,E>
+   */
+  private static async createApiResponse<T, E>(response: globalThis.Response) {
+    const partialResponse: ApiResponse<T, E> = {
+      ok: response.ok,
+      status: response.status,
+      statusText: response.statusText,
+    };
+
+    try {
+      const apiResponse = response.ok ? ((await response.json()) as T) : ((await response.json()) as E);
+
+      partialResponse.data = apiResponse;
+
+      return partialResponse;
+    } catch {
+      return partialResponse;
+    }
+  }
+}
+
+
+
+Note: When using fetch in TypeScript, you may need to configure your tsconfig.json to include the dom library in the lib option to access the fetch function, as it's typically available in browsers and not in Node.js by default. For example:
+{
+  "compilerOptions": {
+     "lib": ["dom", "dom.iterable", "esnext"],
+     "module": "esnext",
+  }
+}
