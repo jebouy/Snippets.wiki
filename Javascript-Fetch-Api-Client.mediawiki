@@ -1,0 +1,203 @@
+import type { Notification } from "../../models";
+import type { ApiResponse } from "../fetchApi";
+import { FetchApi } from "../fetchApi";
+import type {
+  INotificationApi,
+  NotificationApiErrorResponse,
+  NotificationsFilter,
+  SendNotificationRequest,
+  SendNotificationResponse,
+} from "./notificationApi.types";
+
+enum Endpoints {
+  Notification = "/notifications",
+}
+
+export class NotificationClient implements INotificationApi {
+  /**
+   * Get an instance of the Notification Api
+   * @param url
+   * @returns
+   */
+  static create(url: string): INotificationApi {
+    return new NotificationClient(url);
+  }
+
+  private constructor(private serviceUrl: string) {}
+
+  /**
+   * Get all notifications outstanding for the user using the {@link filter} criteria. This is the final implementation
+   * of the overloaded methods
+   * @returns a promise api response
+   */
+  async getAllNotifications(
+    filter?: NotificationsFilter
+  ): Promise<ApiResponse<Notification[], NotificationApiErrorResponse>> {
+    const url = new URL(`${this.serviceUrl}${Endpoints.Notification}`);
+
+    url.search = this.getQuerySearchString(filter);
+
+    const response = await FetchApi.get<Notification[], NotificationApiErrorResponse>(url.toString());
+
+    return response;
+  }
+
+  /**
+   * Send a notification.
+   * @param request the notification request
+   * @returns the api response
+   */
+  async sendNotification(
+    request: SendNotificationRequest
+  ): Promise<ApiResponse<SendNotificationResponse, NotificationApiErrorResponse>> {
+    const url = new URL(`${this.serviceUrl}${Endpoints.Notification}`);
+
+    const response = await FetchApi.post<SendNotificationResponse, NotificationApiErrorResponse>(
+      url.toString(),
+      request
+    );
+
+    return response;
+  }
+
+  /**
+   * Acknowledge a notification as read.
+   * @param notificationId
+   * @returns a promise
+   */
+  async ackNotification(notificationId: string): Promise<ApiResponse<void, NotificationApiErrorResponse>> {
+    const url = new URL(`${this.serviceUrl}${Endpoints.Notification}/${notificationId}/acknowledged`);
+
+    const response: ApiResponse<void, NotificationApiErrorResponse> = await FetchApi.put(url.toString(), {});
+
+    return response;
+  }
+
+  /**
+   * Acknowledge a notification as read.
+   * @param notificationId
+   * @returns a promise
+   */
+  async markAsViewed(notificationId: string): Promise<ApiResponse<void, NotificationApiErrorResponse>> {
+    const url = new URL(`${this.serviceUrl}${Endpoints.Notification}/${notificationId}/viewed`);
+
+    const response: ApiResponse<void, NotificationApiErrorResponse> = await FetchApi.put(url.toString(), {});
+
+    return response;
+  }
+
+  private getQuerySearchString(filter?: NotificationsFilter) {
+    if (filter) {
+      const sanitizedFilter = Object.entries(filter)
+        .filter(([, value]) => value !== undefined)
+        .reduce(
+          (obj, [key, value]) => ({
+            ...obj,
+            [key === "timestampGt" ? "last_pull_date" : key]: value as unknown,
+          }),
+          {}
+        );
+      const searchParams = new URLSearchParams(sanitizedFilter);
+
+      return searchParams.toString();
+    }
+
+    return "";
+  }
+}
+
+
+
+
+------------------------------------------------------------------------------------------------
+
+
+
+import type { Notification } from "../../models";
+import type { ApiResponse } from "../fetchApi";
+
+export interface NotificationsFilter {
+  timestampGt?: string;
+  ackStatus?: number;
+  pageSize: number;
+  pageNumber: number;
+}
+
+export interface INotificationApi {
+  /**
+   * Get all notifications outstanding for the user using the {@link filter} criteria. This is the final implementation
+   * of the overloaded methods
+   * @returns a promise api response
+   */
+  getAllNotifications(filter?: NotificationsFilter): Promise<ApiResponse<Notification[], NotificationApiErrorResponse>>;
+
+  /**
+   * Send a notification.
+   * @param request the notification request
+   * @returns the api response
+   */
+  sendNotification(
+    request: SendNotificationRequest
+  ): Promise<ApiResponse<SendNotificationResponse, NotificationApiErrorResponse>>;
+
+  /**
+   * Acknowledge a notification as read.
+   * @param notificationId
+   * @returns a promise
+   */
+  ackNotification: (notificationId: string) => Promise<ApiResponse<void, NotificationApiErrorResponse>>;
+
+  /**
+   * Mark a notification as having been viewed by the user. If a notificaiton
+   * has been viewed, we no longer have to animate toast messages
+   * @param notificationId
+   * @returns a promise
+   */
+  markAsViewed: (notificationId: string) => Promise<ApiResponse<void, NotificationApiErrorResponse>>;
+}
+
+/**  API response from the GET /notifications endpoint */
+export interface GetAllNotificationsResponse {
+  isSuccess: boolean;
+
+  data: Notification[];
+
+  errorMessages: string[];
+}
+
+export type NotificationApiErrorResponse = {
+  type: string;
+  title: string;
+  status: number;
+  detail: string;
+  responseCode: string;
+  stackTrace: string;
+  [k: string]: string | number;
+};
+
+/** A request to the POST /notifications endpoint */
+export interface SendNotificationRequest {
+  sourceApplicationId: string;
+
+  targetApplicationId: string;
+
+  notificationTypeId?: number;
+
+  intent: string;
+
+  parameters: Record<string, string>;
+
+  recipientUserIds: string[];
+
+  startDate?: string;
+
+  expirationDate?: string;
+}
+
+/** Response from the POST /notifications endpoint */
+export interface SendNotificationResponse {
+  isSuccess: boolean;
+  data: string;
+  errorMessages: string[];
+}
+
