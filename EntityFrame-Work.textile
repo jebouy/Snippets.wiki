@@ -1,8 +1,70 @@
-Main Steps
+
+**Steps to create entity frame work**
 Step 2: Create DbContext Class
 Step 3: Configure Connection String
 Step 4: Register DbContext in Startup
 Step 5: Use DbContext in Your Code
+
+Approach using EntityFrameWork
+  CodeFirst using FluentAPI
+Define entity classes and the data model using c# code
+Code First also supports data annotations and the Fluent API to configure the data model and database mapping.
+DataAnnotation
+[Key]: Specifies the primary key property of the entity.
+[Required]: Indicates that the property is required and cannot be null.
+[MaxLength]: Specifies the maximum length of a string property.
+[ForeignKey]: Defines a foreign key relationship between entities.
+[Table]: Specifies the name of the table associated with the entity.
+public class Customer
+{
+    [Key]
+    public int CustomerId { get; set; }
+
+    [Required]
+    [MaxLength(50)]
+    public string FirstName { get; set; }
+
+    [Required]
+    [MaxLength(50)]
+    public string LastName { get; set; }
+
+    public int Age { get; set; }
+}
+
+**Fluent API:**
+ use the ModelBuilder class in the OnModelCreating method of your DbContext to define the model using the Fluent API.
+public class YourDbContext : DbContext
+{
+    public YourDbContext(DbContextOptions<YourDbContext> options)
+        : base(options)
+    {
+    }
+
+    protected override void OnModelCreating(ModelBuilder modelBuilder)
+    {
+        // Configure entity properties and relationships using Fluent API
+        modelBuilder.Entity<Customer>()
+            .HasKey(c => c.CustomerId);
+
+        modelBuilder.Entity<Customer>()
+            .Property(c => c.FirstName)
+            .IsRequired()
+            .HasMaxLength(50);
+
+        modelBuilder.Entity<Customer>()
+            .Property(c => c.LastName)
+            .IsRequired()
+            .HasMaxLength(50);
+
+        // ...more configurations
+    }
+
+    public DbSet<Customer> Customers { get; set; }
+    // Other DbSet properties for other entities
+}
+
+-----------------------------------------------------------------------------------------------------------------------------------
+
 
 **Step 1: Install Entity Framework Core Package**
 NuGet Package Manager or the .NET CLI
