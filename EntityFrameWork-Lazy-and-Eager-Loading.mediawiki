@@ -1,0 +1,49 @@
+Lazy loading and eager loading are two different strategies for loading related entities 
+
+**Lazy Loading:**
+
+Lazy loading is a feature in Entity Framework where related entities are loaded from the database only when they are accessed for the first time. It means that related entities are not fetched immediately when you retrieve the main entity.
+
+The related navigation properties must be marked as virtual for lazy loading to work. This allows Entity Framework to create proxy objects that can intercept property access and load related data on-the-fly.
+
+However, lazy loading can lead to the "N+1 query problem," where accessing multiple related entities results in additional queries to the database, causing performance overhead.
+
+Lazy loading can be enabled in Entity Framework using the LazyLoadingEnabled property of the DbContext or by using a package like 
+public class Author
+{
+    public int AuthorId { get; set; }
+    public string Name { get; set; }
+    // Other properties
+
+    public virtual ICollection<Book> Books { get; set; }
+}
+
+// Usage
+using (var context = new YourDbContext())
+{
+    var author = context.Authors.Find(1);
+    // At this point, related books are not loaded.
+    foreach (var book in author.Books)
+    {
+        // Related books are loaded when accessed within this loop.
+    }
+}
+
+**Eager Loading:**
+when you retrieve the main entity, all the related entities specified for eager loading are also fetched in a single database query.
+
+Eager loading can be achieved using the Include method or the ThenInclude method in Entity Framework. The Include method specifies the related entity to be loaded, and the ThenInclude method allows you to include further related entities.
+
+using (var context = new YourDbContext())
+{
+    var authorWithBooks = context.Authors
+        .Include(a => a.Books)
+        .FirstOrDefault(a => a.AuthorId == 1);
+    // At this point, related books are loaded along with the author.
+}
+
+**UseCase**
+Both lazy loading and eager loading have their use cases. Lazy loading is suitable when you want to minimize the initial data retrieval and only load related entities when needed. Eager loading is appropriate when you know you will need the related data and want to avoid additional database round-trips.
+
+
+
