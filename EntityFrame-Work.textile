@@ -1,0 +1,74 @@
+Main Steps
+Step 2: Create DbContext Class
+Step 3: Configure Connection String
+Step 4: Register DbContext in Startup
+Step 5: Use DbContext in Your Code
+
+**Step 1: Install Entity Framework Core Package**
+NuGet Package Manager or the .NET CLI
+Package Manager Console and run the following command:
+dotnet add package Microsoft.EntityFrameworkCore.SqlServer
+
+**Step 2: Create DbContext Class**
+using Microsoft.EntityFrameworkCore;
+
+public class YourDbContext : DbContext
+{
+    public YourDbContext(DbContextOptions<YourDbContext> options)
+        : base(options)
+    {
+    }
+
+    // DbSet properties represent your database tables
+    public DbSet<Employee> Employees { get; set; }
+    // Add more DbSet properties for other tables as needed
+}
+
+**Step 3: Configure Connection String**
+In your appsettings.json or appsettings.Development.json, add your SQL Server connection string:
+{
+  "ConnectionStrings": {
+    "DefaultConnection": "Server=<server_name>;Database=<database_name>;User Id=<username>;Password=<password>;"
+  },
+  "Logging": {
+    "LogLevel": {
+      "Default": "Information",
+      "Microsoft": "Warning",
+      "Microsoft.Hosting.Lifetime": "Information"
+    }
+  }
+}
+
+**Step 4: Register DbContext in Startup**
+using Microsoft.EntityFrameworkCore;
+
+public void ConfigureServices(IServiceCollection services)
+{
+    // other service configurations
+
+    // Register your DbContext
+    services.AddDbContext<YourDbContext>(options =>
+        options.UseSqlServer(Configuration.GetConnectionString("DefaultConnection")));
+}
+
+
+**Step 5: Use DbContext in Your Code**
+using System.Linq;
+
+public class EmployeeService
+{
+    private readonly YourDbContext _dbContext;
+
+    public EmployeeService(YourDbContext dbContext)
+    {
+        _dbContext = dbContext;
+    }
+
+    public IEnumerable<Employee> GetEmployees()
+    {
+        return _dbContext.Employees.ToList();
+    }
+}
+
+
+
